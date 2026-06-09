@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Leo Treino">
+<meta name="theme-color" content="#1D9E75">
+<title>Leo Treino</title>
+<link rel="manifest" href="manifest.json">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --accent:#1D9E75;--accent-dim:#0F6E56;--accent-light:#E1F5EE;
+  --blue:#378ADD;--blue-light:#E6F1FB;
+  --warn:#BA7517;--warn-light:#FAEEDA;
+  --danger:#A32D2D;--danger-light:#FCEBEB;
+  --ok:#3B6D11;--ok-light:#EAF3DE;
+  --bg:#F6F8FA;--card:#FFFFFF;--surf:#F0F2F5;
+  --bdr:#E1E4E8;--bdr2:#D0D7DE;
+  --txt:#1F2328;--txt2:#656D76;--txt3:#9198A1;
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#0D1117;--card:#161B22;--surf:#21262D;
+  --bdr:#30363D;--bdr2:#484F58;
+  --txt:#E6EDF3;--txt2:#8B949E;--txt3:#6E7681;
+  --accent-light:#0D2B1F;--blue-light:#0D1B2E;
+  --warn-light:#2B1D08;--danger-light:#2B0D0D;--ok-light:#0D2B0D;
+}}
+html,body{height:100%;background:var(--bg);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;color:var(--txt)}
+.app{max-width:430px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column}
+
+/* TOPBAR */
+.topbar{background:var(--accent);padding:env(safe-area-inset-top,0) 0 0;position:sticky;top:0;z-index:100}
+.topbar-inner{padding:14px 16px 10px;display:flex;align-items:center;justify-content:space-between}
+.topbar-title{font-size:19px;font-weight:600;color:#fff;letter-spacing:-0.3px}
+.topbar-sub{font-size:12px;color:rgba(255,255,255,0.75);margin-top:1px}
+.sync-btn{background:rgba(255,255,255,0.2);border:none;color:#fff;font-size:12px;padding:7px 12px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:5px;font-weight:500;transition:background 0.15s}
+.sync-btn:active{background:rgba(255,255,255,0.35)}
+.sync-bar{background:rgba(0,0,0,0.15);padding:5px 16px;font-size:11px;color:rgba(255,255,255,0.8);min-height:24px;text-align:center}
+
+/* TABS */
+.tabs{display:flex;background:var(--card);border-bottom:1px solid var(--bdr);position:sticky;top:calc(env(safe-area-inset-top,0px) + 72px);z-index:99}
+.tab{flex:1;padding:12px 4px;font-size:13px;color:var(--txt2);border:none;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;border-bottom:2px solid transparent;transition:all 0.15s}
+.tab i{font-size:18px}
+.tab.active{color:var(--accent);border-bottom-color:var(--accent);font-weight:500}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:16px 16px 100px}
+
+/* CARDS */
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:16px;margin-bottom:12px}
+.section-label{font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:0.07em;margin:0 0 10px}
+
+/* METRICS GRID */
+.metrics-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.mcard{background:var(--surf);border-radius:12px;padding:14px 14px 12px}
+.mcard-label{font-size:11px;color:var(--txt2);margin-bottom:5px;display:flex;align-items:center;gap:5px}
+.mcard-label i{font-size:15px}
+.mcard-val{font-size:26px;font-weight:600;color:var(--txt);line-height:1}
+.mcard-unit{font-size:12px;font-weight:400;color:var(--txt2);margin-left:2px}
+
+/* RECOM */
+.recom{border-radius:14px;padding:16px;margin-bottom:12px;border:1px solid}
+.recom.ok{background:var(--ok-light);border-color:#97C459}
+.recom.warn{background:var(--warn-light);border-color:#EF9F27}
+.recom.danger{background:var(--danger-light);border-color:#F09595}
+.recom.neutral{background:var(--surf);border-color:var(--bdr)}
+.recom-icon{font-size:32px;margin-bottom:8px}
+.recom-title{font-size:16px;font-weight:600;margin-bottom:5px}
+.recom.ok .recom-title,.recom.ok .recom-body{color:var(--ok)}
+.recom.warn .recom-title,.recom.warn .recom-body{color:var(--warn)}
+.recom.danger .recom-title,.recom.danger .recom-body{color:var(--danger)}
+.recom.neutral .recom-title{color:var(--txt)}
+.recom.neutral .recom-body{color:var(--txt2)}
+.recom-body{font-size:13px;line-height:1.65}
+
+/* SEMANA */
+.semana-row{display:flex;align-items:center;padding:8px 0;border-bottom:1px solid var(--bdr)}
+.semana-row:last-child{border:none}
+.semana-dia{font-size:12px;color:var(--txt2);width:75px;flex-shrink:0}
+.semana-treino{font-size:13px;color:var(--txt);flex:1}
+.hoje-tag{font-size:10px;padding:2px 8px;background:var(--accent-light);color:var(--accent-dim);border-radius:20px;font-weight:600;flex-shrink:0}
+
+/* SLIDERS */
+.sl-wrap{margin-bottom:16px}
+.sl-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.sl-label{font-size:13px;color:var(--txt2);display:flex;align-items:center;gap:6px}
+.sl-label i{font-size:16px}
+.sl-val{font-size:15px;font-weight:600;color:var(--txt)}
+input[type=range]{width:100%;height:4px;accent-color:var(--accent)}
+.sl-hint{display:flex;justify-content:space-between;margin-top:4px}
+.sl-hint span{font-size:11px;color:var(--txt3)}
+
+/* INPUTS */
+.num-row{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.num-label{font-size:13px;color:var(--txt2);flex:1}
+.num-input{width:100px;padding:9px 12px;font-size:14px;border:1px solid var(--bdr);border-radius:10px;background:var(--surf);color:var(--txt);text-align:right}
+.num-input:focus{outline:none;border-color:var(--accent)}
+
+/* OPTION BUTTONS */
+.opt-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.opt-btn{padding:11px 8px;font-size:13px;border:1px solid var(--bdr);border-radius:10px;background:var(--surf);color:var(--txt2);cursor:pointer;text-align:center;transition:all 0.12s;-webkit-user-select:none}
+.opt-btn:active{transform:scale(0.97)}
+.opt-btn.sel{background:var(--blue-light);color:var(--blue);border-color:var(--blue);font-weight:500}
+.opt-btn.sel-ok{background:var(--ok-light);color:var(--ok);border-color:#97C459;font-weight:500}
+.opt-btn.sel-warn{background:var(--warn-light);color:var(--warn);border-color:#EF9F27;font-weight:500}
+.opt-full{grid-column:span 2}
+
+/* BUTTONS */
+.btn-primary{width:100%;padding:15px;font-size:15px;font-weight:600;border-radius:12px;border:none;background:var(--accent);color:#fff;cursor:pointer;margin-bottom:10px;transition:opacity 0.15s;display:flex;align-items:center;justify-content:center;gap:8px}
+.btn-primary:active{opacity:0.85}
+.btn-secondary{width:100%;padding:13px;font-size:14px;border-radius:12px;border:1px solid var(--bdr);background:var(--card);color:var(--txt);cursor:pointer;margin-bottom:10px;transition:background 0.15s}
+.btn-secondary:active{background:var(--surf)}
+
+/* HISTORY */
+.hist-row{display:flex;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bdr)}
+.hist-row:last-child{border:none}
+.hist-date{font-size:11px;color:var(--txt3);margin-bottom:2px}
+.hist-treino{font-size:14px;color:var(--txt);font-weight:500}
+.hist-detail{font-size:11px;color:var(--txt2);margin-top:2px;line-height:1.5}
+.badge{font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500;white-space:nowrap;margin-left:8px;flex-shrink:0}
+.badge-ok{background:var(--ok-light);color:var(--ok)}
+.badge-warn{background:var(--warn-light);color:var(--warn)}
+.badge-danger{background:var(--danger-light);color:var(--danger)}
+
+/* STREAK */
+.streak-row{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:14px}
+.sdot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.sdot-ok{background:var(--ok-light);color:var(--ok)}
+.sdot-warn{background:var(--warn-light);color:var(--warn)}
+.sdot-danger{background:var(--danger-light);color:var(--danger)}
+.sdot-rest{background:var(--surf);color:var(--txt3);border:1px solid var(--bdr)}
+.sdot-empty{background:var(--surf);color:var(--bdr);border:1px dashed var(--bdr)}
+
+/* CHART */
+.chart-wrap{position:relative;width:100%;height:160px;margin-bottom:16px}
+.divider{height:1px;background:var(--bdr);margin:14px 0}
+.hidden{display:none}
+.empty-state{text-align:center;padding:24px 16px;color:var(--txt2);font-size:13px;line-height:1.7}
+
+/* TOAST */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#1F2328;color:#fff;padding:10px 20px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div>
+        <div class="topbar-title">Leo Treino</div>
+        <div class="topbar-sub" id="top-date">carregando...</div>
+      </div>
+      <button class="sync-btn" onclick="abrirClaude()">
+        <i class="ti ti-brand-claude"></i> Claude
+      </button>
+    </div>
+    <div class="sync-bar" id="sync-bar">Toque em Claude para sincronizar ou analisar</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab active" onclick="goTab('hoje')">
+      <i class="ti ti-home"></i><span>Hoje</span>
+    </button>
+    <button class="tab" onclick="goTab('registro')">
+      <i class="ti ti-edit"></i><span>Registrar</span>
+    </button>
+    <button class="tab" onclick="goTab('historico')">
+      <i class="ti ti-chart-bar"></i><span>Histórico</span>
+    </button>
+  </div>
+
+  <!-- HOJE -->
+  <div class="content" id="tab-hoje">
+    <div id="recom-box" class="recom neutral">
+      <div class="recom-icon">📋</div>
+      <div class="recom-title">Registre os dados de hoje</div>
+      <div class="recom-body">Vá para "Registrar" e preencha sono, fadiga e FC ao acordar para receber a recomendação do dia.</div>
+    </div>
+    <p class="section-label">Métricas de hoje</p>
+    <div class="metrics-grid">
+      <div class="mcard">
+        <div class="mcard-label"><i class="ti ti-moon"></i> sono profundo</div>
+        <div id="m-sono" class="mcard-val">—<span class="mcard-unit">%</span></div>
+      </div>
+      <div class="mcard">
+        <div class="mcard-label"><i class="ti ti-bolt"></i> fadiga</div>
+        <div id="m-fadiga" class="mcard-val">—<span class="mcard-unit">/10</span></div>
+      </div>
+      <div class="mcard">
+        <div class="mcard-label"><i class="ti ti-heart-rate-monitor"></i> FC repouso</div>
+        <div id="m-fc" class="mcard-val">—<span class="mcard-unit">bpm</span></div>
+      </div>
+      <div class="mcard">
+        <div class="mcard-label"><i class="ti ti-weight"></i> peso</div>
+        <div id="m-peso" class="mcard-val">—<span class="mcard-unit">kg</span></div>
+      </div>
+    </div>
+    <p class="section-label">Semana tipo — Fase 1</p>
+    <div class="card" id="semana-card" style="padding:12px 16px"></div>
+    <button class="btn-secondary" onclick="analisarClaude()">
+      <i class="ti ti-robot"></i> Análise detalhada no Claude
+    </button>
+  </div>
+
+  <!-- REGISTRO -->
+  <div class="content hidden" id="tab-registro">
+    <p class="section-label">Dados do sono — Zepp</p>
+    <div class="card">
+      <div class="sl-wrap">
+        <div class="sl-header">
+          <span class="sl-label"><i class="ti ti-moon"></i> sono profundo</span>
+          <span class="sl-val" id="sv-sono">15%</span>
+        </div>
+        <input type="range" min="0" max="35" value="15" step="1" id="sl-sono" oninput="updSl()">
+        <div class="sl-hint"><span>0%</span><span>35%</span></div>
+      </div>
+      <div class="sl-wrap">
+        <div class="sl-header">
+          <span class="sl-label"><i class="ti ti-clock"></i> duração total</span>
+          <span class="sl-val" id="sv-dur">7.0h</span>
+        </div>
+        <input type="range" min="3" max="11" value="7" step="0.5" id="sl-dur" oninput="updSl()">
+        <div class="sl-hint"><span>3h</span><span>11h</span></div>
+      </div>
+      <div class="sl-wrap" style="margin-bottom:0">
+        <div class="sl-header">
+          <span class="sl-label"><i class="ti ti-heart-rate-monitor"></i> FC repouso</span>
+          <span class="sl-val" id="sv-fc">79 bpm</span>
+        </div>
+        <input type="range" min="45" max="100" value="79" step="1" id="sl-fc" oninput="updSl()">
+        <div class="sl-hint"><span>45</span><span>100 bpm</span></div>
+      </div>
+    </div>
+
+    <p class="section-label">Como você acordou</p>
+    <div class="card">
+      <div class="sl-wrap" style="margin-bottom:4px">
+        <div class="sl-header">
+          <span class="sl-label"><i class="ti ti-bolt"></i> fadiga (1–10)</span>
+          <span class="sl-val" id="sv-fadiga">5</span>
+        </div>
+        <input type="range" min="1" max="10" value="5" step="1" id="sl-fadiga" oninput="updSl()">
+        <div class="sl-hint"><span>descansado</span><span>exausto</span></div>
+      </div>
+    </div>
+
+    <p class="section-label">Bioimpedância <span style="text-transform:none;font-weight:400;font-size:11px">(opcional)</span></p>
+    <div class="card">
+      <div class="num-row">
+        <span class="num-label">Peso (kg)</span>
+        <input class="num-input" type="number" id="in-peso" placeholder="126.9" step="0.1">
+      </div>
+      <div class="num-row">
+        <span class="num-label">Gordura (%)</span>
+        <input class="num-input" type="number" id="in-gord" placeholder="34.9" step="0.1">
+      </div>
+      <div class="num-row" style="margin-bottom:0">
+        <span class="num-label">Massa muscular (kg)</span>
+        <input class="num-input" type="number" id="in-musc" placeholder="42.4" step="0.1">
+      </div>
+    </div>
+
+    <p class="section-label">O que você fez ontem</p>
+    <div class="card">
+      <div class="opt-grid" id="treino-grid">
+        <div class="opt-btn" onclick="selT(this,'A')">Treino A — Push</div>
+        <div class="opt-btn" onclick="selT(this,'B')">Treino B — Pull</div>
+        <div class="opt-btn" onclick="selT(this,'C')">Treino C — Legs</div>
+        <div class="opt-btn" onclick="selT(this,'BT')">Beach tênis</div>
+        <div class="opt-btn" onclick="selT(this,'DESC')">Descanso ativo</div>
+        <div class="opt-btn" onclick="selT(this,'NADA')">Não treinei</div>
+      </div>
+      <div id="pse-wrap" class="hidden" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--bdr)">
+        <div class="sl-wrap" style="margin-bottom:4px">
+          <div class="sl-header">
+            <span class="sl-label">PSE — esforço percebido</span>
+            <span class="sl-val" id="sv-pse">6</span>
+          </div>
+          <input type="range" min="1" max="10" value="6" step="1" id="sl-pse" oninput="updSl()">
+          <div class="sl-hint"><span>muito leve</span><span>máximo</span></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="section-label">Dor ou desconforto</p>
+    <div class="card">
+      <div class="opt-grid">
+        <div class="opt-btn opt-full" onclick="selD(this,'N')">Sem dor</div>
+        <div class="opt-btn" onclick="selD(this,'C')">Calcâneo</div>
+        <div class="opt-btn" onclick="selD(this,'Q')">Quadril D</div>
+        <div class="opt-btn" onclick="selD(this,'O')">Ombro D</div>
+        <div class="opt-btn" onclick="selD(this,'M')">Outro local</div>
+      </div>
+    </div>
+
+    <button class="btn-primary" onclick="salvar()">
+      <i class="ti ti-device-floppy"></i> Salvar registro
+    </button>
+    <button class="btn-secondary" onclick="preview()">
+      Pré-visualizar recomendação
+    </button>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div class="content hidden" id="tab-historico">
+    <p class="section-label">Últimos 14 dias</p>
+    <div class="streak-row" id="streak-row"></div>
+    <p class="section-label">Sono profundo — tendência</p>
+    <div class="chart-wrap"><canvas id="ch-sono" role="img" aria-label="Gráfico de sono profundo"></canvas></div>
+    <p class="section-label">Peso — evolução</p>
+    <div class="chart-wrap" id="peso-wrap"><canvas id="ch-peso" role="img" aria-label="Gráfico de peso"></canvas></div>
+    <div class="divider"></div>
+    <p class="section-label">Registros detalhados</p>
+    <div class="card" id="hist-list" style="padding:4px 16px"></div>
+    <button class="btn-secondary" onclick="analisarSemana()">
+      <i class="ti ti-robot"></i> Análise semanal no Claude
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FILE_ID='1NwWJTQioPe05iJTiJKGHW09x41c0iNbC';
+const DB_KEY='leo_v2';
+let db=[], selTVal=null, selDVal=null, charts={};
+
+function load(){try{return JSON.parse(localStorage.getItem(DB_KEY)||'[]')}catch(e){return[]}}
+function save(){localStorage.setItem(DB_KEY,JSON.stringify(db.slice(0,90)))}
+
+function toast(msg,dur=2500){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),dur);
+}
+
+function goTab(t){
+  ['hoje','registro','historico'].forEach(id=>{
+    document.getElementById('tab-'+id).classList.toggle('hidden',id!==t);
+  });
+  document.querySelectorAll('.tab').forEach((el,i)=>{
+    el.classList.toggle('active',['hoje','registro','historico'][i]===t);
+  });
+  if(t==='historico')renderHist();
+}
+
+function updSl(){
+  document.getElementById('sv-sono').textContent=document.getElementById('sl-sono').value+'%';
+  document.getElementById('sv-dur').textContent=parseFloat(document.getElementById('sl-dur').value).toFixed(1)+'h';
+  document.getElementById('sv-fc').textContent=document.getElementById('sl-fc').value+' bpm';
+  document.getElementById('sv-fadiga').textContent=document.getElementById('sl-fadiga').value;
+  document.getElementById('sv-pse').textContent=document.getElementById('sl-pse').value;
+}
+
+function selT(el,v){
+  selTVal=v;
+  document.querySelectorAll('#treino-grid .opt-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel');
+  document.getElementById('pse-wrap').classList.toggle('hidden',!['A','B','C','BT'].includes(v));
+}
+
+function selD(el,v){
+  selDVal=v;
+  document.querySelectorAll('.opt-grid .opt-btn').forEach(b=>b.classList.remove('sel','sel-ok','sel-warn'));
+  el.classList.add(v==='N'?'sel-ok':'sel-warn');
+}
+
+function calcRecom(r){
+  let nivel='ok',icon='💪',titulo='',msg='',alertas=[];
+  if(r.dor&&r.dor!=='N'){const m={C:'calcâneo',Q:'quadril direito',O:'ombro direito',M:'outro local'};alertas.push('Dor: '+(m[r.dor]||r.dor));}
+  if(r.fc>=87)alertas.push('FC repouso elevada ('+r.fc+' bpm).');
+  if(r.sono<10||r.fadiga>=8){nivel='danger';icon='🛑';titulo='Descanso ativo hoje';msg='Sono muito baixo ('+r.sono+'%) ou fadiga alta ('+r.fadiga+'/10). Substituir treino por 20 min de mobilidade.';}
+  else if(r.sono<15||r.fadiga>=6){nivel='warn';icon='⚡';titulo='Treinar com volume reduzido';msg='Sono abaixo do ideal ('+r.sono+'%). Fazer 2 séries em vez de 3, manter intensidade.';}
+  else{icon='✅';titulo='Treinar normalmente';msg='Sono adequado ('+r.sono+'%), fadiga controlada ('+r.fadiga+'/10). Seguir o programa conforme prescrito.';}
+  if(alertas.length)msg+='<br><br><strong>⚠️ '+alertas.join(' ')+'</strong>';
+  return{nivel,icon,titulo,msg};
+}
+
+function renderRecom(r){
+  const{nivel,icon,titulo,msg}=calcRecom(r);
+  const b=document.getElementById('recom-box');
+  b.className='recom '+nivel;
+  b.innerHTML='<div class="recom-icon">'+icon+'</div><div class="recom-title">'+titulo+'</div><div class="recom-body">'+msg+'</div>';
+}
+
+function updMetricas(r){
+  document.getElementById('m-sono').innerHTML=r.sono+'<span class="mcard-unit">%</span>';
+  document.getElementById('m-fadiga').innerHTML=r.fadiga+'<span class="mcard-unit">/10</span>';
+  document.getElementById('m-fc').innerHTML=r.fc+'<span class="mcard-unit"> bpm</span>';
+  if(r.peso)document.getElementById('m-peso').innerHTML=parseFloat(r.peso).toFixed(1)+'<span class="mcard-unit"> kg</span>';
+}
+
+function renderSemana(){
+  const s=[
+    {dia:'Segunda',t:'Treino A — Push',idx:1},
+    {dia:'Terça',t:'Beach tênis / descanso',idx:2},
+    {dia:'Quarta',t:'Treino B — Pull',idx:3},
+    {dia:'Quinta',t:'Descanso ativo',idx:4},
+    {dia:'Sexta',t:'Treino C — Legs',idx:5},
+    {dia:'Sábado',t:'Beach tênis',idx:6},
+    {dia:'Domingo',t:'Descanso completo',idx:0},
+  ];
+  const today=new Date().getDay();
+  document.getElementById('semana-card').innerHTML=s.map(d=>{
+    const isT=d.idx===today;
+    return'<div class="semana-row"><span class="semana-dia" style="'+(isT?'color:var(--txt);font-weight:600':'')+'">'+d.dia+'</span><span class="semana-treino" style="'+(isT?'color:var(--accent-dim);font-weight:500':'')+'">'+d.t+'</span>'+(isT?'<span class="hoje-tag">hoje</span>':'')+'</div>';
+  }).join('');
+}
+
+function salvar(){
+  const r={
+    data:new Date().toISOString().split('T')[0],
+    ts:Date.now(),
+    sono:parseInt(document.getElementById('sl-sono').value),
+    durSono:parseFloat(document.getElementById('sl-dur').value),
+    fc:parseInt(document.getElementById('sl-fc').value),
+    fadiga:parseInt(document.getElementById('sl-fadiga').value),
+    peso:parseFloat(document.getElementById('in-peso').value)||null,
+    gordura:parseFloat(document.getElementById('in-gord').value)||null,
+    massa:parseFloat(document.getElementById('in-musc').value)||null,
+    treino:selTVal,
+    pse:selTVal&&['A','B','C','BT'].includes(selTVal)?parseInt(document.getElementById('sl-pse').value):null,
+    dor:selDVal
+  };
+  const idx=db.findIndex(x=>x.data===r.data);
+  if(idx>=0)db[idx]=r;else db.unshift(r);
+  save();
+  updMetricas(r);
+  renderRecom(r);
+  goTab('hoje');
+  toast('Registro salvo ✓');
+  setSyncBar('Registro salvo localmente. Abra o Claude para sincronizar com Drive.');
+}
+
+function preview(){
+  const r={sono:parseInt(document.getElementById('sl-sono').value),fc:parseInt(document.getElementById('sl-fc').value),fadiga:parseInt(document.getElementById('sl-fadiga').value),dor:selDVal};
+  const{nivel,icon,titulo,msg}=calcRecom(r);
+  const b=document.getElementById('recom-box');
+  b.className='recom '+nivel;
+  b.innerHTML='<div class="recom-icon">'+icon+'</div><div class="recom-title">'+titulo+'</div><div class="recom-body">'+msg+'</div>';
+  goTab('hoje');
+}
+
+function setSyncBar(msg){document.getElementById('sync-bar').textContent=msg;}
+
+function abrirClaude(){
+  const r=db[0];
+  const hoje=new Date().toISOString().split('T')[0];
+  let msg='';
+  if(r&&r.data===hoje){
+    msg='Dados de hoje — sono profundo: '+r.sono+'%, duração: '+r.durSono+'h, FC repouso: '+r.fc+' bpm, fadiga: '+r.fadiga+'/10, peso: '+(r.peso||'não medido')+'kg, treino ontem: '+(r.treino||'não informado')+', PSE: '+(r.pse||'—')+', dor: '+(r.dor||'não informado')+'. Programa Fase 1 push/pull/legs. Qual minha recomendação? Use monitor-evolucao-treino.';
+  } else {
+    msg='Abra meu app de treino e sincronize o histórico do Drive (arquivo ID: '+FILE_ID+'). Meu programa é Fase 1 push/pull/legs.';
+  }
+  window.open('https://claude.ai/new?q='+encodeURIComponent(msg),'_blank');
+}
+
+function analisarClaude(){
+  const r=db[0];
+  const hoje=new Date().toISOString().split('T')[0];
+  let msg=r&&r.data===hoje
+    ?'Analise meus dados de hoje detalhadamente: sono profundo '+r.sono+'%, fadiga '+r.fadiga+'/10, FC '+r.fc+' bpm, peso '+(r.peso||'—')+'kg, treino ontem: '+(r.treino||'—')+', PSE '+(r.pse||'—')+', dor: '+(r.dor||'—')+'. Use monitor-evolucao-treino e prescritor-treino.'
+    :'Analise meu programa de treino Fase 1 e diga o que fazer hoje. Use monitor-evolucao-treino.';
+  window.open('https://claude.ai/new?q='+encodeURIComponent(msg),'_blank');
+}
+
+function analisarSemana(){
+  window.open('https://claude.ai/new?q='+encodeURIComponent('Faça uma análise completa da minha semana de treino. Leia meu histórico do Google Drive (arquivo ID: '+FILE_ID+') e use o monitor-evolucao-treino para diagnóstico e recomendações.'),'_blank');
+}
+
+function renderHist(){
+  const ul=db.slice(0,14);
+  const sr=document.getElementById('streak-row');
+  sr.innerHTML=Array.from({length:14},(_,i)=>{
+    const r=ul[13-i];
+    if(!r)return'<div class="sdot sdot-empty">'+( 14-i)+'</div>';
+    const cl=r.sono>=15&&r.fadiga<=5?'sdot-ok':r.sono<10||r.fadiga>=8?'sdot-danger':'sdot-warn';
+    const lbl=r.treino?r.treino.charAt(0):'?';
+    return'<div class="sdot '+cl+'" title="'+r.data+'">'+lbl+'</div>';
+  }).join('');
+
+  if(charts.sono)charts.sono.destroy();
+  if(charts.peso)charts.peso.destroy();
+
+  const isDark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  const gridC=isDark?'rgba(255,255,255,0.06)':'rgba(0,0,0,0.05)';
+  const tickC=isDark?'#8B949E':'#656D76';
+
+  const ul7=ul.slice(0,7).reverse();
+  charts.sono=new Chart(document.getElementById('ch-sono'),{
+    type:'line',
+    data:{labels:ul7.map(r=>r.data.slice(5)),datasets:[{label:'sono prof. %',data:ul7.map(r=>r.sono),borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.1)',tension:0.35,fill:true,pointRadius:5,pointBackgroundColor:'#1D9E75',borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{min:0,max:35,ticks:{font:{size:11},color:tickC},grid:{color:gridC}},x:{ticks:{font:{size:11},color:tickC},grid:{display:false}}}}
+  });
+
+  const comP=ul.filter(r=>r.peso).slice(0,7).reverse();
+  if(comP.length>=2){
+    charts.peso=new Chart(document.getElementById('ch-peso'),{
+      type:'line',
+      data:{labels:comP.map(r=>r.data.slice(5)),datasets:[{label:'peso kg',data:comP.map(r=>r.peso),borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.08)',tension:0.35,fill:true,pointRadius:5,pointBackgroundColor:'#378ADD',borderWidth:2}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{ticks:{font:{size:11},color:tickC},grid:{color:gridC}},x:{ticks:{font:{size:11},color:tickC},grid:{display:false}}}}
+    });
+  } else {
+    document.getElementById('peso-wrap').innerHTML='<div class="empty-state">Registre bioimpedância em pelo menos 2 dias para ver a evolução de peso.</div>';
+  }
+
+  const trMap={A:'Treino A — Push',B:'Treino B — Pull',C:'Treino C — Legs',BT:'Beach tênis',DESC:'Descanso ativo',NADA:'Não treinou'};
+  const dorMap={N:'sem dor',C:'calcâneo',Q:'quadril D',O:'ombro D',M:'outro'};
+  const hl=document.getElementById('hist-list');
+  if(!ul.length){hl.innerHTML='<div class="empty-state">Nenhum registro ainda.<br>Use a aba Registrar para começar.</div>';return;}
+  hl.innerHTML=ul.slice(0,10).map(r=>{
+    const cl=r.sono>=15&&r.fadiga<=5?'badge-ok':r.sono<10||r.fadiga>=8?'badge-danger':'badge-warn';
+    const txt=r.sono>=15&&r.fadiga<=5?'ótimo':r.sono<10||r.fadiga>=8?'atenção':'moderado';
+    const det=[r.sono+'% sono',r.fc+' bpm','fadiga '+r.fadiga,r.pse?'PSE '+r.pse:'',r.dor&&r.dor!=='N'?'⚠️ '+(dorMap[r.dor]||r.dor):''].filter(Boolean).join(' · ');
+    return'<div class="hist-row"><div><div class="hist-date">'+r.data+'</div><div class="hist-treino">'+(trMap[r.treino]||r.treino||'—')+'</div><div class="hist-detail">'+det+'</div></div><span class="badge '+cl+'">'+txt+'</span></div>';
+  }).join('');
+}
+
+// INIT
+db=load();
+const n=new Date();
+const dias=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+const meses=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+document.getElementById('top-date').textContent=dias[n.getDay()]+', '+n.getDate()+' de '+meses[n.getMonth()];
+renderSemana();
+updSl();
+const hoje=db.find(r=>r.data===new Date().toISOString().split('T')[0]);
+if(hoje){updMetricas(hoje);renderRecom(hoje);}
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
+{
+  "name": "Leo Treino",
+  "short_name": "Leo Treino",
+  "description": "Monitor de treino pessoal",
+  "start_url": "/Leo-treino/",
+  "display": "standalone",
+  "background_color": "#1D9E75",
+  "theme_color": "#1D9E75",
+  "orientation": "portrait",
+  "icons": [
+    {"src": "icon.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon.png", "sizes": "512x512", "type": "image/png"}
+  ]const CACHE='leo-v1';
+const FILES=['./','./index.html','./manifest.json'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES))));
+self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request))));
+
+}
+
